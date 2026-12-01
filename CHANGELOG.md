@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.6.2 - 2026-12-01
+
 ### Improved
 - The license now names Hapwi among Hapstack’s copyright holders while retaining the original credits.
 
