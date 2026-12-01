@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.6.1 - 2026-12-01
+
+### Improved
+- Hapstack has a refreshed transparent icon, with a matching icon in the catalogue browser tab.
+
 ## 0.6.0 - 2026-11-16
 
 Hapstack is leaner and can now take a change all the way to a merged pull request on its own, with a plain-language changelog kept along the way.
