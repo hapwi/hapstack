@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.7.0 - 2026-12-04
+
 ### Improved
 
 - Hapstack's changelog skill now highlights changes that matter to users and calls out any steps they need to take. It can also review past releases and propose cleanup without rewriting them.
