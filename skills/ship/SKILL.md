@@ -80,7 +80,7 @@ Include necessary stack ancestors and ordinary retargeting within the requested 
 
 ### Write public-facing changelogs
 
-Follow the bundled [changelog skill](../changelog/SKILL.md) for finding, creating, updating, and releasing the changelog, including its check that keeps the project's changelog policy current, and its [writing guide](../changelog/references/writing.md) for every entry and release note. Entries are written for people who use the product, who may not be technical. Before delivery, make sure Unreleased covers every meaningful change in the shipment, including behind-the-scenes work, and add what is missing.
+Follow the bundled [changelog skill](../changelog/SKILL.md) to find, create, update, or release the changelog and check its project policy. Use its [writing guide](../changelog/references/writing.md) to decide what qualifies for changelogs and release notes. Before delivery, check Unreleased for missing qualifying changes, especially required actions. Skip entries for work with no meaningful user impact or required action.
 
 ## Ship local work directly
 
@@ -132,7 +132,7 @@ For “release this”, confirm the chosen version, the changelog’s dated rele
 Only when explicitly requested or required by the established project release workflow:
 
 - Follow the repository's tag naming convention and tag the exact delivered version commit. With nightly promotion, tag the recorded candidate source commit, not a later tracking commit. Confirm that an existing tag points to the intended commit; never move or overwrite a conflicting tag. Create and push a tag only when that step applies.
-- Publish a release on the selected host only when that step applies and its release interface is available, using the appropriate version tag and notes from the delivered changelog section or, if absent, the inspected changes. Do not include unrelated pending work in release notes. If the request requires a new tag, creating and pushing that tag is included.
+- Publish a release on the selected host only when that step applies and its release interface is available. Use the appropriate version tag and notes from the delivered changelog section. If there is no section, write notes from qualifying changes in the shipped diff. Do not include unrelated pending work in release notes. If the request requires a new tag, creating and pushing that tag is included.
 - If automation owns the applicable tag/release step, verify its result instead of duplicating it. Confirm remote tags and published release URLs only for steps actually performed. On partial failure, report completed steps and resume without another version bump or duplicate release.
 
 ## Completion

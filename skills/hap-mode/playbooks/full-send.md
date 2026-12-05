@@ -15,7 +15,7 @@ Run this only when the user clearly said `full send` or `full stop`. Any other w
 1. **Finish the change.** Make the smallest change that meets the request. Fix the case that happened, not every case that could. If you are on the default branch, create a branch first.
 2. **Prove it.** Get proof for every change in the diff. See **Proof**.
 3. **Get a review.** Run the **interrogate** skill when delegation is available. Otherwise review the diff yourself against the request and say in the report that the review was not independent. Fix real findings, then prove each fix.
-4. **File the PR** per `playbooks/opening-a-pr.md`, including its changelog entry. Rebase onto the latest default branch first. Add one line to the description that says how you proved the change.
+4. **File the PR** per `playbooks/opening-a-pr.md`, including a changelog entry if the change qualifies. Rebase onto the latest default branch first. Add one line to the description that says how you proved the change.
 5. **Babysit** per `playbooks/babysit.md` in `drive` mode. Fix real findings and CI failures. Prove each fix before you push it.
 6. **Merge** with the ship skill when the merge gate passes. Ship owns the version, the changelog, the merge, and cleanup. `full stop` skips this step and reports merge-ready.
 7. **Report** the PR link, the merge commit (or merge-ready state), your proof, and each decision you made for the user.

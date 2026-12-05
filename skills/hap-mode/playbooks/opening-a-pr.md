@@ -8,7 +8,7 @@ Use at the delivery step of an authorized implementation workflow. Read-only inv
 
 **Commits.** Commit liberally, then rebase into small, ordered commits before opening. Each commit is landable and tells part of the story. Amend when the fix belongs in a just-made commit. Commit bodies do not restate the subject.
 
-**Changelog.** If the project keeps a changelog, add the Unreleased entry for this PR per the bundled [changelog skill](../../changelog/SKILL.md). Every meaningful change gets one, including behind-the-scenes work, written in plain words for people who use the product. Skip it only for noise such as formatting or code comments.
+**Changelog.** If the project keeps a changelog, use the bundled [changelog skill](../../changelog/SKILL.md) to decide whether the PR needs an Unreleased entry. Skip the entry if nothing qualifies.
 
 **Cleanup.** Run the bundled `/deslop` over the diff before commit and `/no-comments` before review. Write the title, description, and commit bodies with `/technical-writing` (every layer except Diátaxis), then apply `/unslop`.
 
