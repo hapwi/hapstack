@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Improved
+
+- Hapstack now writes changelogs and release notes that explain what changed in your product without comparing it to other tools or tracing where the work came from.
+
 ## 0.7.0 - 2026-12-04
 
 ### Improved

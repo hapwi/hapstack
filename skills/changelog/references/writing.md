@@ -1,6 +1,6 @@
-# Writing changelog entries
+# Writing changelogs and release notes
 
-Write a short public summary for people who use the product. Help them spot what is new, what works differently, and what they need to do.
+Write a short public summary for people who use the shipped product. Help them spot what is new, what works differently, and what they need to do. Apply the same rules to release highlights and notes published on a forge or store.
 
 ## What to include
 
@@ -18,18 +18,20 @@ Read the entry as someone who has only ever used the product. Ask:
 2. **Do they know what is different now?** The entry says what they can do, what works better, what problem is gone, or what action they need to take.
 3. **Do they know why it matters?** The entry makes the outcome clear without making the reader infer it from the implementation.
 4. **Would they need to ask someone what a word means?** If yes, replace the word.
+5. **Does the outcome stand on its own?** It makes sense without a comparison to another product or a story about where the work came from.
 
 Rewrite a useful entry that fails this test. Omit it if there is no meaningful outcome or action to report. For released entries, propose these changes unless the user explicitly asks to rewrite history.
 
 ## Rules
 
 - **Lead with the result.** Start with what they can do or what improved: "You can now…", "Search now finds…", "Fixed a problem where…".
+- **Describe this product on its own terms.** Leave out comparisons with other products, even when they inspired the change. Name another product only when users need it to understand supported compatibility, an integration, or an action they must take. Comparisons with earlier behavior in this product are fine.
 - **Use the product's own words.** Name buttons, menus, pages, and settings the way the user sees them. Internal names such as components, functions, files, database tables, endpoints, flags, and libraries mean nothing to most readers, so use one only when readers type or see it (see **Developer tools**).
 - **Describe fixes by the problem people saw, not the cause.** "Fixed a problem where photos sometimes uploaded sideways" beats "Fixed EXIF orientation handling".
 - **Be specific.** "Various bug fixes", "Performance improvements", and "Minor updates" tell the reader nothing. Say what got faster or what stopped breaking. Use a number only when it was measured.
 - **One outcome per entry, usually one short sentence.** Combine related changes when they deliver the same outcome. Give required steps the space they need.
 - **Plain words.** Avoid jargon such as API, cache, refactor, migration, endpoint, dependency, config, race condition, regression, and backend. When a technical word is unavoidable, add a few plain words that explain it.
-- **No work narration.** Leave out how the change was made, tests, reviews, AI or agent involvement, PR or ticket numbers, commit hashes, people's names, file paths, hostnames, and private details.
+- **No work or origin narration.** Leave out where a change came from, including which project inspired it or supplied code. Keep source attribution, license notices, and source pins in their designated files. Keep upstream research in PR descriptions or technical docs as appropriate. Leave out test runs, reviews, AI or agent involvement, PR or ticket numbers, commit hashes, people's names, file paths, hostnames, and private details.
 - **Calm, friendly tone.** No hype ("revolutionary", "blazing fast", exclamation marks) and no blame.
 - **Complete changes only.** Planned or unfinished work belongs in a roadmap, not the changelog.
 
@@ -62,6 +64,7 @@ Example: "`deploy` now asks before replacing an existing site, so you can't over
 | Refactored auth middleware to use JWT refresh tokens. | You stay signed in for 30 days instead of having to sign in again every day. |
 | Fixed race condition in upload queue. | Fixed a problem where uploading many files at once sometimes skipped a few. |
 | Added CSV export endpoint. | You can now download your reports as a spreadsheet from the **Export** menu. |
+| Ported search from another app so it works like that app's search. | Search now finds matches in archived projects. |
 | Performance improvements. | Large projects now open about twice as fast. |
 | Updated a dependency without affecting users. | Leave out. |
 | Updated copy on onboarding modal. | The welcome screen now explains each step more clearly. |

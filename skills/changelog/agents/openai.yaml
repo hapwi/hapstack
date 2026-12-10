@@ -1,4 +1,4 @@
 interface:
   display_name: "Changelog"
   short_description: "Write and review a concise public changelog"
-  default_prompt: "Use $changelog to update or review this project's public changelog for meaningful changes and required user actions."
+  default_prompt: "Use $changelog to update or review public changelogs and release notes for what changed in the product and what users need to do."

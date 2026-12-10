@@ -9,7 +9,7 @@ license: MIT
 
 # Changelog
 
-Write for people who use the product. Cover changes that matter to them and actions they need to take. Read [the writing guide](references/writing.md) before writing or reviewing entries.
+Write public changelogs and release notes for people who use the shipped product. Describe what changed for them and what they need to do. Leave out comparisons with other products and stories about where the work came from. Read [the writing guide](references/writing.md) before writing or reviewing entries and release notes.
 
 ## Find the changelog
 
@@ -75,4 +75,4 @@ Ship owns the version choice. When a release is authorized:
 
 ## Before you finish
 
-Reread every entry you wrote or changed as a user who has never seen the code. Each one passes the writing guide's test, has no internal names or work narration, and makes sense on its own. Report the changelog path and the entries added, changed, or proposed.
+Reread the entries and release notes you wrote or changed, including any highlight, as a user who has never seen the code. Apply the writing guide's test to each one. Report the changelog path and the entries added, changed, or proposed.

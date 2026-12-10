@@ -1,8 +1,8 @@
-<!-- agent-changelog-start: Hapstack changelog policy v5 -->
+<!-- agent-changelog-start: Hapstack changelog policy v6 -->
 
 ## Changelog
 
-> Hapstack changelog policy, version 5. Hapstack updates this section automatically while its text is unchanged. To customize it, edit it here; Hapstack then leaves it alone and offers updates for you to review.
+> Hapstack changelog policy, version 6. Hapstack updates this section automatically while its text is unchanged. To customize it, edit it here; Hapstack then leaves it alone and offers updates for you to review.
 
 CHANGELOG.md is a short public summary for people who use the product. Create the
 file if it is missing.
@@ -28,6 +28,11 @@ seeing the code:
 
 - Start with the result: "You can now…", "Search now finds…", "Fixed a problem
   where…".
+- Describe what changed in this product. Don't compare it to other products or
+  tell the story of where the work came from. Name another product only if users
+  need it to understand compatibility, an integration, or a required action.
+  Keep credits and source pins in their designated files. Put upstream research
+  in PR descriptions or technical docs.
 - Use the names people see in the product. Internal names such as functions,
   files, and libraries mean nothing to most readers; use them only when readers
   type or see them, such as a command in a developer tool.
@@ -56,7 +61,8 @@ minor for new features, and major for changes that need reader action, following
 the project's pre-1.0 and prerelease conventions, and say why you chose it.
 
 At release, move the shipped entries into a new section headed with the version
-and a YYYY-MM-DD date, and leave an empty Unreleased section above it. Ask before
+and a YYYY-MM-DD date, and leave an empty Unreleased section above it. Use the
+same writing rules for release notes and highlights. Ask before
 creating tags, publishing releases, or deploying, because those reach people
 outside the repository.
 
