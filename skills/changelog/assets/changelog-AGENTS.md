@@ -1,8 +1,8 @@
-<!-- agent-changelog-start: Hapstack changelog policy v6 -->
+<!-- agent-changelog-start: Hapstack changelog policy v7 -->
 
 ## Changelog
 
-> Hapstack changelog policy, version 6. Hapstack updates this section automatically while its text is unchanged. To customize it, edit it here; Hapstack then leaves it alone and offers updates for you to review.
+> Hapstack changelog policy, version 7. Hapstack updates this section automatically while its text is unchanged. To customize it, edit it here; Hapstack then leaves it alone and offers updates for you to review.
 
 CHANGELOG.md is a short public summary for people who use the product. Create the
 file if it is missing.
@@ -13,13 +13,13 @@ approval. When an entry qualifies, add it in the same change as the work it desc
 ### What to record
 
 Include changes that make a meaningful difference to how people use, access, or
-rely on the product. Always include changes that require users to act. Skip
-routine maintenance, packaging, and minor polish with no concrete user impact
-or required action. If nothing qualifies, skip the entry.
+rely on the product. Skip routine maintenance, packaging, and minor polish with
+no concrete user impact. If nothing qualifies, skip the entry.
 
-Group entries under Action needed, New, Improved, Fixed, Removed, and Security,
-in that order, using only the headings that have entries. If the file already
-uses other headings, keep its style.
+Group Unreleased and new release entries under **New**, **Improved**, and
+**Fixed**, in that order, omitting empty sections. Put new capabilities under
+New, changes to existing behavior (including removals) under Improved, and
+corrections (including security fixes) under Fixed.
 
 ### How to write an entry
 
@@ -30,7 +30,7 @@ seeing the code:
   where…".
 - Describe what changed in this product. Don't compare it to other products or
   tell the story of where the work came from. Name another product only if users
-  need it to understand compatibility, an integration, or a required action.
+  need it to understand compatibility or an integration.
   Keep credits and source pins in their designated files. Put upstream research
   in PR descriptions or technical docs.
 - Use the names people see in the product. Internal names such as functions,
@@ -44,20 +44,21 @@ seeing the code:
   ticket or PR numbers, commit hashes, people's names, file paths, and hostnames.
   Readers care what changed, and these details can expose private information.
 
-When readers must do something, add an Action needed entry that says what
-changed, who is affected, and the exact steps to take. For a security fix, say
-what is now protected without describing how to attack it.
+State what changed and who or what it affects. Do not tell readers what to do.
+Keep migration, update, and setup instructions in separate documentation or
+support notices. For a security fix, say what is now protected without
+describing how to attack it.
 
 Record completed work only. Review released entries without changing them unless
 the user explicitly requests a rewrite. Preserve release versions, dates,
-meaningful history, and action-needed information even when editing is authorized.
+meaningful history, and historical notices even when editing is authorized.
 
 ### Releases
 
 Ordinary work leaves the version alone and adds qualifying entries under Unreleased. Prepare
 a release when the user asks for one or when the project's versioning policy
 calls for it. Use the version the user gives. Otherwise choose patch for fixes,
-minor for new features, and major for changes that need reader action, following
+minor for new features, and major for breaking changes, following
 the project's pre-1.0 and prerelease conventions, and say why you chose it.
 
 At release, move the shipped entries into a new section headed with the version

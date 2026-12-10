@@ -13,6 +13,7 @@ const template = readFileSync(new URL("../assets/changelog-AGENTS.md", import.me
 const v3 = readFileSync(new URL("./fixtures/policy-v3.md", import.meta.url), "utf8");
 const v4 = readFileSync(new URL("./fixtures/policy-v4.md", import.meta.url), "utf8");
 const v5 = readFileSync(new URL("./fixtures/policy-v5.md", import.meta.url), "utf8");
+const v6 = readFileSync(new URL("./fixtures/policy-v6.md", import.meta.url), "utf8");
 
 function withAgents(content, check) {
 	const dir = mkdtempSync(join(tmpdir(), "changelog-policy-"));
@@ -36,22 +37,22 @@ test("the template's version label, recorded hash, and history agree", () => {
 });
 
 test("reports a missing policy without creating one", () => {
-	withAgents(null, ({ run }) => assert.equal(run("--update"), "missing: no Hapstack changelog policy (latest is v6)"));
+	withAgents(null, ({ run }) => assert.equal(run("--update"), "missing: no Hapstack changelog policy (latest is v7)"));
 	withAgents("# Project rules\n", ({ file, run }) => {
 		assert.match(run("--update"), /^missing/);
 		assert.equal(readFileSync(file, "utf8"), "# Project rules\n");
 	});
 });
 
-for (const [version, policy] of [[4, v4], [5, v5]]) {
+for (const [version, policy] of [[4, v4], [5, v5], [6, v6]]) {
 	test(`updates an untouched v${version} block and keeps the rest of the file`, () => {
 		const projectRules = (block) => `# Project rules\n\nUse tabs.\n\n${block.trim()}\nMore rules.\n`;
 		withAgents(projectRules(policy), ({ file, run }) => {
-			assert.equal(run(), `outdated: v${version} can update to v6`);
+			assert.equal(run(), `outdated: v${version} can update to v7`);
 			assert.equal(readFileSync(file, "utf8"), projectRules(policy));
-			assert.equal(run("--update"), `updated: v${version} to v6`);
+			assert.equal(run("--update"), `updated: v${version} to v7`);
 			assert.equal(readFileSync(file, "utf8"), projectRules(template));
-			assert.equal(run(), "current: v6");
+			assert.equal(run(), "current: v7");
 		});
 	});
 }
@@ -59,26 +60,26 @@ for (const [version, policy] of [[4, v4], [5, v5]]) {
 test("never overwrites a customized block", () => {
 	const editedOld = v3.replace("Create it if missing.", "Create it if missing. Our app is called Lumen.");
 	withAgents(editedOld, ({ file, run }) => {
-		assert.equal(run("--update"), "customized: edited from unknown version; v6 is available to review");
+		assert.equal(run("--update"), "customized: edited from unknown version; v7 is available to review");
 		assert.equal(readFileSync(file, "utf8"), editedOld);
 	});
-	const editedV5 = v5.replace("file if it is missing.", "file if it is missing. Our app is called Lumen.");
-	withAgents(editedV5, ({ file, run }) => {
-		assert.equal(run("--update"), "customized: edited from v5; v6 is available to review");
-		assert.equal(readFileSync(file, "utf8"), editedV5);
+	const editedV6 = v6.replace("file if it is missing.", "file if it is missing. Our app is called Lumen.");
+	withAgents(editedV6, ({ file, run }) => {
+		assert.equal(run("--update"), "customized: edited from v6; v7 is available to review");
+		assert.equal(readFileSync(file, "utf8"), editedV6);
 	});
 });
 
 test("leaves a newer policy alone", () => {
-	const newer = template.replace("policy v6 -->", "policy v9 -->");
+	const newer = template.replace("policy v7 -->", "policy v9 -->");
 	withAgents(newer, ({ file, run }) => {
-		assert.equal(run("--update"), "newer: v9 is newer than this Hapstack (v6); left alone");
+		assert.equal(run("--update"), "newer: v9 is newer than this Hapstack (v7); left alone");
 		assert.equal(readFileSync(file, "utf8"), newer);
 	});
 });
 
 test("treats line-ending and trailing-space differences as untouched", () => {
-	withAgents(v3.replace(/\n/g, "  \r\n"), ({ run }) => assert.equal(run(), "outdated: v3 can update to v6"));
+	withAgents(v3.replace(/\n/g, "  \r\n"), ({ run }) => assert.equal(run(), "outdated: v3 can update to v7"));
 });
 
 test("refuses to guess the range of a malformed block", () => {
@@ -95,6 +96,6 @@ test("runs when the skill is installed through a symlink", () => {
 		symlinkSync(dirname(dirname(script)), join(dir, "changelog"), "dir");
 		writeFileSync(join(dir, "AGENTS.md"), v3);
 		const result = spawnSync(process.execPath, [join(dir, "changelog/scripts/policy.mjs"), join(dir, "AGENTS.md")], { encoding: "utf8" });
-		assert.equal(result.stdout.trim(), "outdated: v3 can update to v6");
+		assert.equal(result.stdout.trim(), "outdated: v3 can update to v7");
 	} finally { rmSync(dir, { recursive: true, force: true }); }
 });

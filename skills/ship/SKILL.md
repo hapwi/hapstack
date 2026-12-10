@@ -80,7 +80,7 @@ Include necessary stack ancestors and ordinary retargeting within the requested 
 
 ### Write public-facing changelogs
 
-Follow the bundled [changelog skill](../changelog/SKILL.md) to find, create, update, or release the changelog and check its project policy. Apply its [writing guide](../changelog/references/writing.md) to both changelogs and release notes. Describe the shipped product's own changes and required user actions, without other-product comparisons or origin narration. Before delivery, check Unreleased for missing qualifying changes, especially required actions. Skip entries for work with no meaningful user impact or required action.
+Follow the bundled [changelog skill](../changelog/SKILL.md) to find, create, update, or release the changelog and check its project policy. Apply its [writing guide](../changelog/references/writing.md) to both changelogs and release notes. Use **New**, **Improved**, and **Fixed** to describe the shipped product's own changes without reader instructions, other-product comparisons, or origin narration. Before delivery, check Unreleased for missing changes with meaningful user impact.
 
 ## Ship local work directly
 
