@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.7.1 - 2026-12-10
+
 ### Improved
 
 - Hapstack now groups changelogs and release notes under **New**, **Improved**, and **Fixed**, with entries focused on what changed in your product.
