@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+## 0.8.0 - 2026-12-12
+
+### New
+
+- Hapstack now works with Tot’s pinned skills and project tools to coordinate work, inspect browser tabs and simulators, and track pull requests.
+
+### Improved
+
+- Linked installations now report missing skills, broken links, and interrupted updates. An interrupted install or update can resume on the next run.
+- Worktree audits use local Git references and only look up GitHub pull requests when requested.
+
+### Fixed
+
+- Full Send respects project approval rules and keeps pull request monitoring active while waiting for the next update.
+- The installer preserves personal skill symlinks, including relative and nested links. It checks for conflicts and missing backups before replacing managed links.
+- Linked installs reject alternate sources that the installer cannot supply.
+
 ## 0.7.1 - 2026-12-10
 
 ### Improved
