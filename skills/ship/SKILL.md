@@ -11,7 +11,7 @@ license: MIT
 
 # Ship
 
-Ship the work identified by the user or current conversation using `git` and the selected host’s available review tools. Use `gh` only for GitHub repositories. In this skill, “PR” also includes a host’s equivalent merge request. “Ship this”, `$ship`, a specified PR, or step 6 of a hap-mode `full send` run authorizes committing the scoped work, preparing its version when the applicable policy calls for it, maintaining its changelog, pushing, merging into the default branch, and safely cleaning up its delivered worktrees and merged PR branches. This includes implementation worktrees created before ship began when ownership, delivery, and non-use are proven below. “Main” means the repository's actual default branch. Do not ask for a second approval of these actions. Select the recommended version when the project policy calls for one. Ask only when an unresolved compatibility decision or conflicting release policy prevents that selection.
+Ship the work identified by the user or current conversation using `git` and the selected host’s available review tools. Use `gh` only for GitHub repositories. In this skill, “PR” also includes a host’s equivalent merge request. Subject to the [runtime authority limits](../hap-mode/references/runtime.md), an explicit shipping request such as “ship this”, `$ship`, or an authorized Full send merge covers committing the scoped work, preparing its version when the applicable policy calls for it, maintaining its changelog, pushing, merging into the default branch, and safely cleaning up its delivered worktrees and merged PR branches. This includes implementation worktrees created before ship began when ownership, delivery, and non-use are proven below. “Main” means the repository's actual default branch. Reuse approvals that already cover the exact action and target. Preserve separate approval gates. Select the recommended version when the project policy calls for one. Ask only when an unresolved compatibility decision or conflicting release policy prevents that selection.
 
 “Release this” uses the same version-and-delivery workflow and follows the project’s existing release process. Neither phrase by itself introduces tags or GitHub releases. Create or publish those only when explicitly requested or required by the established project release workflow; a historical tag alone does not establish that requirement. A project that tracks releases solely in its manifest and changelog continues doing so. Neither phrase authorizes deployment commands, package-registry publishing, or notification messages. Existing repository automation may run after a push or merge; honor active constraints on its consequences.
 
@@ -21,7 +21,7 @@ Editing this skill alone does not authorize shipping or releasing the current re
 
 ## Portable configuration
 
-Read [the runtime contract](../hap-mode/references/runtime.md) for host features, action authority, and T3 PR registration/watching.
+Read [the runtime contract](../hap-mode/references/runtime.md) for host features, action authority, and Tot or T3 PR registration and watching.
 
 Read [configuration](../setup-hapstack/references/configuration.md) when that bundled file is available. Resolve the project configuration before global configuration. When no configuration exists, use the project’s existing version/release policy, merge convention, and tools; do not apply another user’s preferences. If this skill was installed alone, these defaults are sufficient.
 
@@ -44,7 +44,7 @@ Version preparation follows the selected policy: `project` uses the repository c
 
 ### Provider routing
 
-- **GitHub:** Use `gh` for PR discovery, checks, merges, and release metadata, explicitly targeting the verified repository and host. The commands below are GitHub examples.
+- **GitHub:** On Tot use the runtime’s `tot_pr_read` and `tot_pr_create` where supported. Use `gh` for other authorized operations, explicitly targeting the verified repository and host. The commands below are GitHub examples.
 - **Cursor Origin:** For `origin.cursor.com` remotes or `cursor.com/codebase` PR URLs, read [cursor-origin.md](references/cursor-origin.md). Distinguish native Origin repositories from GitHub mirrors before choosing PR tools or verifying delivery.
 - **Other Git hosts:** Use their available CLI/API for the equivalent PR operations and required checks. Preserve the same scope, readiness, inspected-head, stack, and cleanup guarantees. Inspect supported commands before use; do not translate `gh` flags by guesswork. If the interface cannot enforce an inspected head or establish required readiness, report that limitation before merging.
 - **Plain Git or unavailable review tooling:** For clearly scoped local work, use the direct Git workflow when repository policy permits it. A non-GitHub remote does not itself require `gh` or a GitHub PR. Infer capabilities from the actual remote and available tools, not its name. If a specific PR was requested, review requirements cannot be established, or policy requires a PR, prepare the scoped work and report the missing host capability; do not treat inaccessible PRs as nonexistent or bypass review by pushing directly. An authentication or API failure is not evidence that a host has no PRs.
@@ -63,7 +63,7 @@ Distinguish “no required checks configured” from failed checks, pending chec
 
 ## Authorization and progress
 
-A specified PR, unambiguous branch, or “ship this” referring to the work just completed authorizes the corresponding shipment. Ask only when the target or ownership of local changes is ambiguous; a PR is not required for local shipping.
+A PR reference or branch name identifies a target. Require a shipping request and resolve any ambiguity about scope or ownership before delivery. Local shipping can proceed without a PR where permitted.
 
 Give a concise progress update with the repository, selected PRs and inspected heads, merge method/order, checks, and intended worktree/branch cleanup. This is informational, not an approval gate.
 
@@ -93,7 +93,7 @@ Use this path when the conversation identifies local work and no relevant PR is 
 
 ## Merge and verify
 
-1. Re-read each PR immediately before acting. Confirm the inspected head SHA and base, required checks/reviews, and readiness. If the head changes, inspect the new commits and recheck readiness before pinning the new head. Ask only if the change materially exceeds the requested PR scope or changes the destination.
+1. Confirm merge authority and cleared holds for this PR. Re-read it immediately before acting. Confirm the inspected head SHA and base, required checks/reviews, and readiness. If the head changes, inspect the new commits and recheck readiness before pinning the new head. Ask only if the change materially exceeds the requested PR scope or changes the destination.
 2. Merge ancestors before dependents using the chosen, repository-supported method. Use the host’s inspected-head precondition. For GitHub, for example:
 
    ```sh
@@ -101,7 +101,7 @@ Use this path when the conversation identifies local work and no relevant PR is 
    ```
 
    Replace `--squash` with the chosen method. Do not pass `--delete-branch`: cleanup is a separate verified phase, especially for stacks.
-3. If a merge queue is required, use the repository-required queue flow. Enqueued or auto-merge-enabled is not merged. Watch status in bounded intervals; if it remains pending, report pending and preserve branches. Never clean up a queued PR or merge its dependents prematurely.
+3. If a merge queue is required, use the repository-required queue flow. Enqueued or auto-merge-enabled is not merged. Follow the runtime watch lifecycle for authorized monitoring. If it remains pending, report pending and preserve branches. Never clean up a queued PR or merge its dependents prematurely.
 4. Confirm the selected host reports the PR merged, record the merge commit and original head, and fetch the updated destination. Follow the stack reference for dependent bases and head changes. Inspect the next PR again after its parent merges.
 5. If a PR fails, stop its dependent chain. Re-fetch and inspect a transient failure before one retry; do not loop through overrides. Report completed and unmerged PRs separately. Continue cleanup only where it is independently proven safe and consistent with the requested scope.
 
