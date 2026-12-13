@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { homedir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
@@ -34,7 +34,7 @@ function printHelp() {
     ['--project', 'Use tracked links in this project, not global plugins'],
     ['--backup-dir PATH', 'Private backup destination'],
     ['--legacy-backup PATH', 'Original backup from the old copy installer (migrate)'],
-    ['--source SOURCE', 'Marketplace source (default hapwi/hapstack)'],
+    ['--source SOURCE', 'Marketplace source (links use this installer’s bundle only)'],
     ['--list', 'List bundled skills without changes'],
     ['--yes, -y', 'Approve updates without a prompt'],
     ['--verbose', 'Show host logs and diagnostic paths'],
@@ -69,7 +69,7 @@ for (let i = 0; i < args.length; i++) {
       requested.push(value);
     } else if (arg === '--backup-dir') backupBase = resolve(value);
     else if (arg === '--legacy-backup') legacyBackup = resolve(value);
-    else { source = value; sourceExplicit = true; }
+    else { source = existsSync(value) ? realpathSync(value) : value; sourceExplicit = true; }
   } else usage(`Unknown option: ${arg}`);
 }
 if (!['install', 'status', 'uninstall', 'migrate'].includes(command)) usage(`Unknown command: ${command}`);
@@ -84,7 +84,9 @@ const receiptPath = join(state, 'install.json');
 const directories = { codex: '.agents', 'claude-code': '.claude', cursor: '.cursor' };
 const receipt = existsSync(receiptPath) ? JSON.parse(readFileSync(receiptPath, 'utf8')) : { schema: 1, source, agents: {}, links: [] };
 if (receipt.schema !== 1) fail('Unsupported installation record. No changes made.');
-const selected = [...new Set(requested.length ? requested : command === 'install' ? ['codex', 'claude-code'] : Object.keys(receipt.agents).length ? Object.keys(receipt.agents) : ['codex', 'claude-code'])];
+const managedAgents = Object.keys(directories).filter(agent =>
+  receipt.agents[agent] || receipt.links.some(entry => entry.root === directories[agent]));
+const selected = [...new Set(requested.length ? requested : command === 'install' ? ['codex', 'claude-code'] : managedAgents.length ? managedAgents : ['codex', 'claude-code'])];
 const present = path => { try { lstatSync(path); return true; } catch (error) { if (error.code === 'ENOENT') return false; throw error; } };
 const inside = (parent, path) => resolve(path).startsWith(resolve(parent) + sep);
 function save() {
@@ -137,10 +139,11 @@ async function latestVersion(source_) {
 const label = agent => ({ codex: 'Codex', 'claude-code': 'Claude Code', cursor: 'Cursor' })[agent];
 async function inspect(agent) {
   const record = receipt.agents[agent];
-  const strategy = skills || project || agent === 'cursor' ? 'links' : record?.strategy || 'native';
+  const entries = receipt.links.filter(entry => entry.root === directories[agent]);
+  const strategy = skills || project || agent === 'cursor' || entries.length ? 'links' : record?.strategy || 'native';
   const source_ = sourceExplicit ? source : record?.source || receipt.source || source;
   const latest = await latestVersion(source_);
-  let instances = [], installed = null, enabled, error = null, links = [];
+  let health, instances = [], installed = null, enabled, error = null, links = [];
   if (strategy === 'native') {
     try {
       instances = await nativeInventory(agent);
@@ -148,14 +151,24 @@ async function inspect(agent) {
       if (entry) { installed = entry.version; enabled = entry.enabled; }
     } catch (problem) { error = problem.message; }
   } else {
-    links = receipt.links.filter(entry => entry.root === directories[agent]).map(entry => ({ path: linkPath(entry), owned: owned(entry) }));
-    installed = record?.version || null;
+    links = entries.map(entry => ({
+      path: linkPath(entry), owned: owned(entry), available: skillAvailable(entry.target),
+      backupMissing: Boolean(entry.backup && !present(entry.backup)),
+    }));
+    if (record?.strategy === 'links') installed = record.version || null;
+    const bundles = new Set(entries.map(entry => dirname(dirname(entry.target))));
+    if (record?.incomplete || (!installed && entries.length) || bundles.size > 1) health = 'incomplete';
+    else if (installed && (!entries.length || links.some(link => !link.owned || !link.available || link.backupMissing)
+      || (record.bundle && !bundles.has(record.bundle))
+      || record.skills?.some(name => !entries.some(entry => entry.name === name)))) health = 'damaged';
   }
   const comparison = compareVersions(installed, latest.version);
-  const state_ = error ? 'error' : !installed ? record ? 'missing' : 'fresh' : comparison === undefined ? 'unknown' : comparison < 0 ? 'update' : comparison > 0 ? 'ahead' : 'current';
-  return { agent, strategy, source: source_, latest, managed: Boolean(record), recorded: record?.version || null, installed, enabled, state: state_, error, instances, links };
+  const state_ = error ? 'error' : health || (!installed ? record ? 'missing' : 'fresh' : comparison === undefined ? 'unknown' : comparison < 0 ? 'update' : comparison > 0 ? 'ahead' : 'current');
+  return { agent, strategy, source: source_, installedSource: record?.installedSource, latest, managed: Boolean(record || entries.length), recorded: record?.version || null, installed, enabled, state: state_, error, instances, links };
 }
 const states = {
+  incomplete: { tone: 'warn', text: 'Incomplete installation · rerun install or uninstall' },
+  damaged: { tone: 'bad', text: 'Damaged installation · check links and backups' },
   fresh: { tone: 'dim', text: 'Not installed' },
   missing: { tone: 'warn', text: 'Missing · recorded but not installed' },
   error: { tone: 'bad', text: 'Check failed' },
@@ -164,22 +177,24 @@ const states = {
   ahead: { tone: 'good', text: 'Newer than source' },
   current: { tone: 'good', text: 'Up to date' },
 };
+function unhealthy(row) { return row.state === 'damaged' || row.state === 'incomplete'; }
 function show(row, outcome) {
   const view = outcome || states[row.state];
   let tone = view.tone;
   const parts = [typeof view.text === 'function' ? view.text(row) : view.text];
   if (row.enabled === false) { parts.push('disabled'); if (tone === 'good') tone = 'warn'; }
   if (!outcome && row.strategy === 'links' && row.installed) {
-    const changed = row.links.filter(entry => !entry.owned).length;
+    const changed = row.links.filter(entry => !entry.owned || !entry.available || entry.backupMissing).length;
     parts.push(`${row.links.length} skill links${changed ? `, ${changed} missing or changed` : ''}`);
+    parts.push(row.installedSource === 'bundled' ? 'installer bundle' : 'source unverified');
     if (changed && tone === 'good') tone = 'warn';
   }
   ui[outcome ? 'outcome' : 'provider'](label(row.agent), row.installed, parts.join(' · '), tone);
   if (row.error) ui.sub(verbose ? row.error : row.error.split('\n')[0]);
   if (row.recorded && row.installed && row.recorded !== row.installed) ui.detail(`Record says ${row.recorded}; ${label(row.agent)} reports ${row.installed}.`);
   if (row.installed && !row.managed) ui.detail('Found on the host; not recorded by this installer.');
-  ui.detail(`Source: ${row.source}`);
-  if (!outcome) for (const entry of row.links) ui.detail(`${entry.path} [${entry.owned ? 'owned' : 'missing or changed'}]`);
+  ui.detail(`Update source: ${row.source}`);
+  if (!outcome) for (const entry of row.links) ui.detail(`${entry.path} [${!entry.owned ? 'missing or changed' : !entry.available ? 'missing skill' : entry.backupMissing ? 'missing backup' : 'owned'}]`);
 }
 async function inspectSelected(preflight) {
   const rows = await ui.task('Checking providers…', async () => {
@@ -190,10 +205,14 @@ async function inspectSelected(preflight) {
   for (const error of new Set(rows.map(row => row.latest.error).filter(Boolean))) ui.note(error[0].toUpperCase() + error.slice(1), 'warn');
   return rows;
 }
-function hashTree(path) {
+function hashTree(path, allowLinks = false) {
   const hash = createHash('sha256');
   function walk(path_, rel) {
     const stat = lstatSync(path_);
+    if (allowLinks && stat.isSymbolicLink()) {
+      hash.update(JSON.stringify([rel, 'link', readlinkSync(path_)]));
+      return;
+    }
     if (stat.isSymbolicLink()) fail(`Cannot establish copy ownership through a symlink: ${path_}`);
     hash.update(JSON.stringify([rel, stat.isDirectory() ? 'directory' : 'file']));
     if (stat.isDirectory()) for (const name of readdirSync(path_).sort()) walk(join(path_, name), rel ? `${rel}/${name}` : name);
@@ -226,14 +245,36 @@ function backupPath(root, name) {
   }
   return join(backupDirectory, root, 'skills', name);
 }
+function skillAvailable(target) {
+  try { return lstatSync(target).isDirectory() && lstatSync(join(target, 'SKILL.md')).isFile(); }
+  catch { return false; }
+}
+function copyOriginal(from, to) {
+  // A relative link can be dangling while stored in the backup directory.
+  if (lstatSync(from).isSymbolicLink()) symlinkSync(readlinkSync(from), to, 'dir');
+  else cpSync(from, to, { recursive: true, verbatimSymlinks: true, force: false, errorOnExist: true });
+}
+function checkLinks(agent, installing) {
+  for (const entry of receipt.links.filter(item => item.root === directories[agent])) {
+    const path = linkPath(entry);
+    if (entry.backup && !present(entry.backup)) fail(`Original backup missing: ${entry.backup}`);
+    if (installing && present(path) && !owned(entry) && !originalStillPresent(entry))
+      fail(`Managed link was replaced; preserving it: ${path}`);
+  }
+}
+// A stop between journaling a backup and removing the original leaves both copies.
+function originalStillPresent(entry) {
+  return entry.replacing && present(linkPath(entry)) && hashTree(linkPath(entry), true) === hashTree(entry.backup, true);
+}
 function restore(entry) {
   const path = linkPath(entry);
+  if (entry.backup && !present(entry.backup)) fail(`Original backup missing: ${entry.backup}`);
+  if (originalStillPresent(entry)) return true;
   if (owned(entry)) unlinkSync(path);
   else if (present(path)) { ui.note(`Preserved changed/unrelated path: ${path}`, 'warn'); return false; }
   if (entry.backup) {
-    if (!existsSync(entry.backup)) fail(`Original backup missing: ${entry.backup}`);
     mkdirSync(dirname(path), { recursive: true });
-    cpSync(entry.backup, path, { recursive: true, dereference: true, force: false, errorOnExist: true });
+    copyOriginal(entry.backup, path);
   }
   return true;
 }
@@ -254,7 +295,7 @@ async function install({ inspected, approvedUpdates = false } = {}) {
   const preflight = async () => {
     for (const agent of agents) {
       const strategy = strategyFor(agent);
-      if (receipt.agents[agent] && receipt.agents[agent].strategy !== strategy) fail(`Uninstall ${agent}'s current Hapstack installation before changing its installation strategy.`);
+      if ((strategy === 'native' && receipt.links.some(entry => entry.root === directories[agent])) || (receipt.agents[agent] && receipt.agents[agent].strategy !== strategy)) fail(`Uninstall ${agent}'s current Hapstack installation before changing its installation strategy.`);
       if (strategy === 'native' && !await nativeAvailable(agent)) fail(`${agent} needs a plugin-capable CLI. Use --skills for tracked skill links; no provider upgrade was attempted.`);
     }
   };
@@ -265,18 +306,45 @@ async function install({ inspected, approvedUpdates = false } = {}) {
     if (newest) ui.note(`This installer is ${version}; ${newest} is available. Fetch it with \`bunx github:hapwi/hapstack#main\`.`, 'update');
   }
   for (const row of rows) if (row.error) throw Object.assign(new Error(`${label(row.agent)} couldn't be checked. No changes were made.`), { hint: 'Run again with `--verbose` for host logs.' });
-  const pending = rows.filter(row => row.installed && (row.state === 'update' || row.state === 'unknown' || row.strategy === 'links' && (compareVersions(row.installed, version) !== 0 || row.links.some(entry => !entry.owned))));
+  const pending = rows.filter(row => unhealthy(row) || row.state === 'update' || row.state === 'unknown'
+    || (row.strategy === 'links' && row.installed && compareVersions(row.installed, version) !== 0));
   const targets = [...new Set(pending.map(row => row.latest.version))];
   const question = `Update ${pending.map(row => label(row.agent)).join(' and ')}${targets.length === 1 && targets[0] ? ' to ' + targets[0] : ''}?`;
   const approved = !pending.length || approvedUpdates || yes || await ui.confirm(question);
   if (process.exitCode === 130) return;
+  const shouldInstall = row => pending.includes(row) ? approved : !row.installed;
+  const needsNewerCLI = row => row.strategy === 'links' && compareVersions(version, row.latest.version) < 0;
+  const plans = new Map();
+  for (const row of rows) {
+    if (row.strategy !== 'links') continue;
+    if (row.source !== 'hapwi/hapstack' && row.source !== realpathSync(packageRoot))
+      fail('Linked installs use the running installer bundle. Omit --source or specify this installer’s directory.');
+    if (!shouldInstall(row) || needsNewerCLI(row)) continue;
+    checkLinks(row.agent, true);
+    const root = directories[row.agent];
+    const plan = names.map(name => {
+      const path = join(base, root, 'skills', name);
+      const existing = receipt.links.find(entry => entry.root === root && entry.name === name);
+      if (existing || !present(path)) return { name, path, existing };
+      return { name, path, backup: backupPath(root, name) };
+    });
+    plans.set(row.agent, plan);
+  }
+  for (const plan of plans.values()) for (const { path, backup } of plan) {
+    if (!backup) continue;
+    mkdirSync(dirname(backup), { recursive: true });
+    copyOriginal(path, backup);
+    if (hashTree(path, true) !== hashTree(backup, true)) fail(`Backup verification failed: ${path}`);
+  }
   let bundle, changed = false, skipped = 0;
   for (const agent of agents) {
     const strategy = strategyFor(agent);
     const row = rows.find(item => item.agent === agent);
-    if (row.installed && pending.includes(row) && !approved) { show(row, { tone: 'dim', text: 'Skipped' }); skipped++; continue; }
-    if (row.installed && !pending.includes(row)) continue;
-    if (strategy === 'links' && row.latest.version && compareVersions(version, row.latest.version) < 0) {
+    if (!shouldInstall(row)) {
+      if (pending.includes(row)) { show(row, { tone: 'dim', text: 'Skipped' }); skipped++; }
+      continue;
+    }
+    if (needsNewerCLI(row)) {
       show(row, { tone: 'warn', text: 'Skipped · needs the latest installer' }); skipped++; continue;
     }
     if (strategy === 'native') {
@@ -307,33 +375,32 @@ async function install({ inspected, approvedUpdates = false } = {}) {
       save();
     }
     const root = directories[agent];
+    receipt.agents[agent] = { ...receipt.agents[agent], strategy, source: row.source, incomplete: true };
+    save();
     for (const entry of [...receipt.links]) if (entry.root === root && !names.includes(entry.name) && restore(entry)) {
       receipt.links = receipt.links.filter(candidate => candidate !== entry); save();
     }
-    for (const name of names) {
-      const path = join(base, root, 'skills', name);
-      let entry = receipt.links.find(candidate => candidate.root === root && candidate.name === name);
-      if (entry && present(path) && !owned(entry)) fail(`Managed link was replaced; preserving it: ${path}`);
-      if (!entry) {
-        entry = { root, name, target: join(bundle, 'skills', name) };
-        if (present(path)) {
-          entry.backup = backupPath(root, name);
-          mkdirSync(dirname(entry.backup), { recursive: true });
-          cpSync(path, entry.backup, { recursive: true, dereference: true });
-        }
+    for (const { name, path, existing, backup } of plans.get(agent)) {
+      const target = join(bundle, 'skills', name);
+      const entry = existing || { root, name, target, backup, replacing: backup ? true : undefined };
+      if (!existing) {
         receipt.links.push(entry);
         save();
-        if (present(path)) rmSync(path, { recursive: true });
-      } else if (owned(entry)) unlinkSync(path);
-      entry.target = join(bundle, 'skills', name);
+      }
+      if (owned(entry)) unlinkSync(path);
+      else if (originalStillPresent(entry)) rmSync(path, { recursive: true });
+      else if (present(path)) fail(`Preserved changed path: ${path}`);
+      delete entry.replacing;
+      entry.target = target;
       save();
       mkdirSync(dirname(path), { recursive: true });
-      symlinkSync(entry.target, path, process.platform === 'win32' ? 'junction' : 'dir');
+      symlinkSync(target, path, process.platform === 'win32' ? 'junction' : 'dir');
+      if (!owned(entry) || !skillAvailable(target)) fail(`Could not verify installed skill: ${path}`);
     }
-    receipt.agents[agent] = { strategy, version, source: row.source, installedAt: new Date().toISOString() };
+    receipt.agents[agent] = { strategy, version, source: row.source, installedSource: 'bundled', bundle, skills: names, installedAt: new Date().toISOString() };
     save();
     changed = true;
-    show({ ...row, installed: version }, { tone: 'good', text: `${row.installed ? `Updated from ${row.installed}` : 'Installed'} · ${names.length} skill links` });
+    show({ ...row, installed: version, installedSource: 'bundled' }, { tone: 'good', text: `${row.installed ? `Updated from ${row.installed}` : 'Installed'} · ${names.length} skill links` });
   }
   if (changed) { cleanupPackages(); save(); }
   if (changed) ui.summary('Done. Start a new session to load Hapstack.', 'good', 'Optional: run `setup-hapstack` to choose models and defaults.');
@@ -342,11 +409,15 @@ async function install({ inspected, approvedUpdates = false } = {}) {
   } else if (!changed) ui.summary(rows.every(row => row.state === 'current') ? 'Everything is up to date.' : 'Nothing to update.', 'good');
 }
 async function uninstall() {
+  for (const agent of selected) checkLinks(agent, false);
   let removed = 0;
   for (const agent of selected) {
+    const root = directories[agent];
+    // Older interrupted installs could have links but no provider record.
+    if (!receipt.agents[agent] && receipt.links.some(entry => entry.root === root))
+      receipt.agents[agent] = { strategy: 'links', incomplete: true };
     const record = receipt.agents[agent];
     if (record?.strategy === 'native') await ui.task(`Removing ${label(agent)}…`, () => run(agent, ['plugin', agent === 'codex' ? 'remove' : 'uninstall', 'hapstack@hapstack']));
-    const root = directories[agent];
     for (const entry of [...receipt.links]) if (entry.root === root && restore(entry)) {
       receipt.links = receipt.links.filter(candidate => candidate !== entry); save();
     }
@@ -364,13 +435,19 @@ async function uninstall() {
 async function status() {
   const rows = await inspectSelected();
   if (json) {
-    const providers = rows.map(({ agent, strategy, managed, recorded, installed, enabled, state: state_, error, source: source_, latest, links, instances }) => ({ agent, strategy, managed, recorded, installed, enabled, state: state_, error, source: verbose || !existsSync(source_) ? source_ : 'local', latest, links: links.map(entry => verbose ? entry : { owned: entry.owned }), instances: verbose ? instances : instances.map(({ version: value, scope, enabled: active }) => ({ version: value, scope, enabled: active })) }));
+    const providers = rows.map(({ source: updateSource, links, instances, ...result }) => ({
+      ...result,
+      source: verbose || !existsSync(updateSource) ? updateSource : 'local',
+      links: verbose ? links : links.map(({ owned, available, backupMissing }) => ({ owned, available, backupMissing })),
+      instances: verbose ? instances : instances.map(({ version, scope, enabled }) => ({ version, scope, enabled })),
+    }));
     console.log(JSON.stringify({ cli: version, providers, ...(verbose ? { receipt: receiptPath } : {}) }, null, 2));
   } else {
     ui.detail(`Installation record: ${receiptPath}${existsSync(receiptPath) ? '' : ' (none)'}`);
     const outdated = rows.filter(row => row.state === 'update').length;
     const olderCLI = rows.some(row => compareVersions(version, row.latest.version) < 0);
-    if (outdated || olderCLI) {
+    if (rows.some(unhealthy)) ui.summary('Some skill installations need attention.', 'warn', 'Inspect with --verbose before reinstalling.');
+    else if (outdated || olderCLI) {
       ui.summary(outdated ? `${outdated} provider${outdated === 1 ? '' : 's'} out of date.` : 'This CLI is out of date.', 'update');
       if (outdated && (yes || ui.interactive && await ui.confirm('Update now?'))) {
         await install({ inspected: rows.filter(row => row.state === 'update'), approvedUpdates: true });
@@ -379,7 +456,7 @@ async function status() {
     else if (rows.some(row => !row.installed)) ui.summary('Hapstack is not installed for every provider.', 'dim', 'Run `bunx github:hapwi/hapstack` to install.');
     else ui.summary(rows.some(row => row.state === 'ahead') ? 'Installed versions are newer than the source.' : 'Everything is up to date.', 'good');
   }
-  if (rows.some(row => row.error)) process.exitCode = 1;
+  if (rows.some(row => row.error || unhealthy(row))) process.exitCode = 1;
 }
 function migrate() {
   if (!legacyBackup || !existsSync(legacyBackup)) fail('Migration requires --legacy-backup PATH from your original copy installation.');

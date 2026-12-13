@@ -27,7 +27,7 @@ Perform patcher work with the same agent in the current working directory and br
 
 ## Portable configuration
 
-Read [the runtime contract](../hap-mode/references/runtime.md) for host features, action authority, and T3 PR registration/watching.
+Read [the runtime contract](../hap-mode/references/runtime.md) for host features, action authority, and Tot or T3 integration. PR tools apply only when delivery is separately requested.
 
 Read [configuration](../setup-hapstack/references/configuration.md) when that bundled file is available. Project settings take precedence over global settings. With no configuration, preserve the current tooling, follow repository checks, and offer optional changelog policy setup only when the user requests it. If this skill was installed alone, these defaults are sufficient. A configured tooling preference does not authorize migration or dependency changes.
 

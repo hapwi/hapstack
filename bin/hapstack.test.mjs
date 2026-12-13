@@ -278,3 +278,98 @@ test('malformed inventory is an inspection error, never an empty installation', 
     assert.deepEqual(mutatingCalls(f.calls()), []);
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });
+
+function linkedFixture(t) {
+  const root = fixture();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const skills = join(root, '.agents/skills');
+  mkdirSync(skills, { recursive: true });
+  const receipt = join(root, '.agents/hapstack/install.json');
+  const execute = (...args) => spawnSync(process.execPath, [cli, ...args, '--project', '--agent', 'codex'], { cwd: root, encoding: 'utf8' });
+  return { root, skills, receipt, execute, record: () => JSON.parse(readFileSync(receipt)),
+    install: () => run(root, 'install', '--agent', 'codex', '--yes') };
+}
+
+test('linked backups restore relative, dangling and nested symlinks verbatim', t => {
+  const f = linkedFixture(t);
+  const ship = join(f.skills, 'ship');
+  const nested = join(f.skills, 'patcher', 'nested');
+  mkdirSync(join(f.root, 'personal'));
+  mkdirSync(dirname(nested));
+  symlinkSync('../../personal', ship);
+  symlinkSync('../absent', nested);
+  f.install();
+  run(f.root, 'uninstall');
+  assert.equal(readlinkSync(ship), '../../personal');
+  assert.equal(readlinkSync(nested), '../absent');
+});
+
+test('linked update and uninstall preflight late conflicts before changing earlier links', t => {
+  const f = linkedFixture(t);
+  original(f.root);
+  f.install();
+  const record = f.record();
+  const last = join(f.skills, record.links.at(-1).name);
+  unlinkSync(last);
+  writeFileSync(last, 'personal');
+  record.agents.codex.version = '0.0.1';
+  writeFileSync(f.receipt, JSON.stringify(record));
+  assert.throws(f.install);
+  assert.deepEqual(f.record(), record);
+  rmSync(record.links.find(entry => entry.name === 'ship').backup, { recursive: true });
+  assert.notEqual(f.execute('uninstall').status, 0);
+  assert.deepEqual(f.record(), record);
+  for (const entry of record.links.slice(0, -1)) assert.equal(readlinkSync(join(f.skills, entry.name)), entry.target);
+});
+
+test('linked status detects missing skill files and repair restores them', t => {
+  const f = linkedFixture(t);
+  f.install();
+  const file = join(f.skills, 'ship/SKILL.md');
+  unlinkSync(file);
+  const status = f.execute('status', '--json', '--source', resolve(dirname(cli), '..'));
+  assert.equal(JSON.parse(status.stdout).providers[0].state, 'damaged');
+  assert.equal(status.status, 1);
+  f.install();
+  assert(existsSync(file));
+});
+
+test('linked install rejects a different same-version source before mutation', t => {
+  const f = linkedFixture(t);
+  cpSync(join(dirname(cli), '../plugin.json'), join(f.root, 'plugin.json'));
+  assert.notEqual(f.execute('install', '--source', '.').status, 0);
+  assert(!existsSync(f.receipt));
+});
+
+for (const phase of ['install', 'update']) test(`linked ${phase} resumes after interruption before link creation`, t => {
+  const f = linkedFixture(t);
+  original(f.root);
+  if (phase === 'update') {
+    f.install();
+    const record = f.record();
+    record.agents.codex.version = '0.0.1';
+    writeFileSync(f.receipt, JSON.stringify(record));
+  }
+  const interrupt = join(f.root, 'interrupt.cjs');
+  writeFileSync(interrupt, `
+    const fs = require('node:fs');
+    const link = fs.symlinkSync;
+    fs.symlinkSync = (target, path, type) => {
+      if (require('node:path').basename(path) === 'ship') process.exit(77);
+      link(target, path, type);
+    };
+    require('node:module').syncBuiltinESMExports();
+  `);
+  const result = spawnSync(process.execPath, ['--require', interrupt, cli, 'install', '--yes', '--project', '--agent', 'codex', '--source', resolve(dirname(cli), '..')], { cwd: f.root });
+  assert.equal(result.status, 77);
+  const status = f.execute('status', '--json', '--source', resolve(dirname(cli), '..'));
+  assert.equal(JSON.parse(status.stdout).providers[0].state, 'incomplete');
+  f.install();
+  assert(existsSync(join(f.skills, 'ship/SKILL.md')));
+  const repaired = JSON.parse(run(f.root, 'status', '--json')).providers[0];
+  assert.equal(repaired.state, 'current');
+  assert.equal(repaired.installedSource, 'bundled');
+  assert.equal(f.record().packages.length, 1);
+  run(f.root, 'uninstall');
+  assert.equal(readFileSync(join(f.skills, 'ship/SKILL.md'), 'utf8'), 'original private skill');
+});
