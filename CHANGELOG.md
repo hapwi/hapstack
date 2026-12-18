@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.9.0 - 2026-12-18
+
+### New
+
+- Catch up on an older coding thread: verify what still matters, resume useful work, or retire work that is no longer needed.
+
 ## 0.8.0 - 2026-12-12
 
 ### New
