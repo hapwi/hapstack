@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.10.0 - 2026-12-18
+
 ### New
 
 - `/reframe` finds the expert terms for what you are building and rewrites your description using them.
