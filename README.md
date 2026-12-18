@@ -108,7 +108,7 @@ Without setup, use the current model, delegation on request, existing tooling, a
 
 ## Included
 
-- **32 skills.** hap-mode, patcher, and ship are the core. The changelog skill keeps a concise public changelog. It records meaningful product changes, checks what the next release still needs, and proposes cleanup across past releases. The rest cover understanding (how, why, teach, recall), design and review (architect, interrogate, blast-radius), verification (tdd, control-ui, control-cli), writing and cleanup (unslop, deslop, no-comments), and long-running work.
+- **35 skills.** hap-mode, patcher, and ship are the core. The changelog skill keeps a concise public changelog. It records meaningful product changes, checks what the next release still needs, and proposes cleanup across past releases. The rest cover understanding (how, why, teach, recall, reframe), design and review (architect, interrogate, blast-radius), verification (tdd, control-ui, control-cli), writing and cleanup (sharpen, unslop, deslop, no-comments), and long-running work.
 - **24 engineering principles** under [hap-mode/references/principles](skills/hap-mode/references/principles/). hap-mode reads the ones a task needs. They no longer appear as separate skills in your picker.
 - **21 playbooks** under hap-mode, including Full send, Babysit, and Opening a PR.
 - Agent briefs, the ten-part guide, a plan checker, and a worktree audit helper.

@@ -27,7 +27,13 @@ test('one bundle, provider links, updates, and exact original restoration', () =
     original(root);
     run(root, 'install');
     const record = () => JSON.parse(readFileSync(join(root, '.agents/hapstack/install.json')));
-    assert.equal(record().links.length, 64);
+    const skillNames = readdirSync(new URL('../skills/', import.meta.url))
+      .filter(name => existsSync(new URL(`../skills/${name}/SKILL.md`, import.meta.url)));
+    assert.equal(record().links.length, skillNames.length * 2);
+    for (const name of ['catch-up', 'reframe', 'sharpen']) {
+      assert.equal(record().links.filter(link => link.name === name).length, 2, name);
+    }
+    assert(!record().links.some(link => link.name === 'ketchup'));
     assert.equal(record().packages.length, 1);
     for (const entry of record().links) {
       const path = join(root, entry.root, 'skills', entry.name);
@@ -36,7 +42,7 @@ test('one bundle, provider links, updates, and exact original restoration', () =
       assert(existsSync(join(path, 'SKILL.md')));
     }
     assert(existsSync(join(root, '.agents/skills/hap-mode/references/agents/hap-agent.md')));
-    assert.match(run(root, 'status'), /32 skill links/);
+    assert.match(run(root, 'status'), new RegExp(`\\b${skillNames.length} skill links`));
     run(root, 'install');
     assert.equal(record().packages.length, 1);
     run(root, 'uninstall');
@@ -55,20 +61,25 @@ test('update removes links for retired skills and restores their originals', () 
   try {
     run(root, 'install', '--agent', 'codex');
     const receiptFile = join(root, '.agents/hapstack/install.json');
-    const retired = join(root, '.agents/hapstack/packages/retired/skills/swarm');
-    const backup = join(root, 'backup/swarm');
+    const retired = join(root, '.agents/hapstack/packages/retired/skills/ketchup');
+    const backup = join(root, 'backup/ketchup');
     mkdirSync(retired, { recursive: true }); writeFileSync(join(retired, 'SKILL.md'), 'retired bundled skill');
-    mkdirSync(backup, { recursive: true }); writeFileSync(join(backup, 'SKILL.md'), 'original private swarm');
-    const link = join(root, '.agents/skills/swarm');
+    mkdirSync(backup, { recursive: true }); writeFileSync(join(backup, 'SKILL.md'), 'original private ketchup');
+    const link = join(root, '.agents/skills/ketchup');
     symlinkSync(retired, link, 'dir');
     const record = JSON.parse(readFileSync(receiptFile));
-    record.links.push({ root: '.agents', name: 'swarm', target: retired, backup });
+    record.links.push({ root: '.agents', name: 'ketchup', target: retired, backup });
     record.agents.codex.version = '0.0.1';
     writeFileSync(receiptFile, JSON.stringify(record));
     run(root, 'install', '--agent', 'codex', '--yes');
     assert(!lstatSync(link).isSymbolicLink());
-    assert.equal(readFileSync(join(link, 'SKILL.md'), 'utf8'), 'original private swarm');
-    assert(!JSON.parse(readFileSync(receiptFile)).links.some(entry => entry.name === 'swarm'));
+    assert.equal(readFileSync(join(link, 'SKILL.md'), 'utf8'), 'original private ketchup');
+    const managed = JSON.parse(readFileSync(receiptFile)).links.map(entry => entry.name);
+    assert(!managed.includes('ketchup'));
+    for (const name of ['catch-up', 'reframe', 'sharpen']) {
+      assert(managed.includes(name), name);
+      assert(existsSync(join(root, '.agents/skills', name, 'SKILL.md')), name);
+    }
   } finally { rmSync(root, { recursive: true }); }
 });
 

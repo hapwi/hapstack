@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### New
+
+- `/reframe` finds the expert terms for what you are building and rewrites your description using them.
+- `/sharpen` makes a prompt more rigorous without increasing the scope of the task.
+
+### Improved
+
+- The separate `/ketchup` skill is no longer included. `catch-up` for resuming older threads is unchanged.
+
 ## 0.9.0 - 2026-12-18
 
 ### New
