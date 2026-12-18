@@ -13,10 +13,10 @@ Read the [package README](https://github.com/hapwi/hapstack/blob/main/README.md)
 - Setup and model/budget preferences: [setup-hapstack](../setup-hapstack/SKILL.md) and its configuration reference.
 - Task routing: [hap-mode](../hap-mode/SKILL.md). Patch-to-score and shipping route to patcher and ship, overriding generic playbook triggers. `full send` requests an unattended merge subject to existing gates. `full stop` ends at merge-ready.
 - Principles: the 24 engineering principles live in [hap-mode's principles folder](../hap-mode/references/principles/). hap-mode reads them; they are not separate skills.
-- Understanding: how, why, teach, recall, ketchup, in-your-own-words.
+- Understanding: how, why, teach, recall, catch-up, reframe, in-your-own-words.
 - Design and review: architect, interrogate, blast-radius.
 - Verification: tdd, benchmark-checklist, create-verification-skill, maintain-verification-skill, control-ui, control-cli.
-- Writing and code cleanup: changelog, unslop, bro, technical-writing, deslop, no-comments.
+- Writing and code cleanup: changelog, sharpen, unslop, bro, technical-writing, deslop, no-comments.
 - Long work and learning: figure-it-out, show-me-your-work, reflect, correct, automate-me, and the autonomous-run and full-send playbooks.
 - Every skill and principle: [catalogue](https://github.com/hapwi/hapstack/blob/main/CATALOG.md). Detailed guidance: [guide](https://github.com/hapwi/hapstack/blob/main/docs/guide/README.md).
 
