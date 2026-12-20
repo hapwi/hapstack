@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.11.0 - 2026-12-19
+
+### Improved
+
+- After a merge, `ship` automatically updates the local default branch so new worktrees start with the latest changes. It can update a separate clean checkout and reports when local work prevents a safe fast-forward.
+
 ## 0.10.0 - 2026-12-18
 
 ### New
