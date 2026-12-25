@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## 0.12.0 - 2026-12-24
+
+### Improved
+
+- Skills and playbooks use subagents only when you ask or your configuration allows it, and do the work directly otherwise.
+- Autonomous runs stay on the goal and list other findings instead of fixing them.
+- `hap-mode` asks for a design pass only for new module boundaries or shared types, skips the principle roll call and verbatim todo lists, and writes in natural sentences.
+- Small skills such as `unslop` and `bro` load less text before they start.
+
+### Fixed
+
+- Repaired garbled sentences and references to files that do not exist.
+
 ## 0.11.0 - 2026-12-19
 
 ### Improved

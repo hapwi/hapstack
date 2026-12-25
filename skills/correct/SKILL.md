@@ -7,11 +7,6 @@ description: Find the mistakes agents keep repeating in this repo and make each 
 license: MIT
 ---
 
-## Host integration
-
-Read [the Hapstack runtime contract](../hap-mode/references/runtime.md) once per task before model selection, delegation, external actions, or scheduling. Its host mappings and authorization rules govern the host-specific steps below.
-
-
 # Correct
 
 The operator keeps correcting agents in this repo for the same mistakes. Change the repo so the next agent can't make them.

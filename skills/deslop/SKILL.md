@@ -4,11 +4,6 @@ description: Remove AI-generated code slop and clean up code style
 license: MIT
 ---
 
-## Host integration
-
-Read [the Hapstack runtime contract](../hap-mode/references/runtime.md) once per task before model selection, delegation, external actions, or scheduling. Its host mappings and authorization rules govern the host-specific steps below.
-
-
 # Remove AI code slop
 
 Resolve the requested diff base or actual remote default branch, then check the scoped diff against it and remove AI-generated slop introduced in the branch.

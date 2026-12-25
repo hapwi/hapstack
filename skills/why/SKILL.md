@@ -38,6 +38,8 @@ Before spawning investigators, build the seed context inline: file paths and lin
 
 ## Step 3. Spawn Parallel Investigators
 
+When the runtime contract does not allow delegation, search each source and synthesize yourself, using the same prompts.
+
 **Default to the full parallel investigation.** The goal is a complete coverage map, not a minimal one. Document the null, don't skip the search.
 
 ### Discovery

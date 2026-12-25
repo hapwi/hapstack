@@ -1,6 +1,6 @@
 ### Feature
 
-**You own the design. Plan, review, verify.** Delegate implementation. Stay in the lead.
+**You own the design. Plan, review, verify.** Implement it yourself. Delegate only when delegation is allowed (see the [runtime contract](../references/runtime.md#authority-and-proportional-work)).
 
 1. `how` over the affected subsystem.
 2. `architect` for parallel design exploration.
@@ -9,7 +9,7 @@
    - **Independent workstreams.** Disjoint files, services, or layers parallelize. Shared writes serialize.
    - **Shared mutable state.** Default to splitting the target (the [separate-before-serializing-shared-state](../references/principles/separate-before-serializing-shared-state.md) principle). Serialize only for real invariants.
    - **Smallest safe decomposition.** If one worker is best, name why.
-4. Delegate code-writing to a subagent using your configured feature model (default `inherit-parent`) with a specific scope (file paths, named data shape and its organizing structure per [model-the-domain](../references/principles/model-the-domain.md), a state machine over scattered booleans, a table/registry over branching, a typed model over repeated shape assumptions, chosen before the delegate writes logic, and success criteria). When the implementation admits multiple valid shapes (error handling, abstraction layer, test structure), run the **architect** skill's Phase B sketch comparison first so the alternatives surface before one is picked. Mandatory: no skip-with-reason escape, and Laziness Protocol does not override it (the gain is review separation, not lines saved). A subagent forbidden to spawn satisfies this by owning the diff directly with the same review separation. No "standing by" reply that waits on a nested agent. Comments per **Comments**. Surgical edits, re-ground against the source for upstream-derived files. Port shared-primitive improvements to all consumers and verify each. Commit liberally.
+4. Write the code against a specific scope: file paths, the named data shape and its organizing structure per [model-the-domain](../references/principles/model-the-domain.md) (a state machine over scattered booleans, a table or registry over branching, a typed model over repeated shape assumptions), and success criteria, all chosen before writing logic. When the implementation admits multiple valid shapes (error handling, abstraction layer, test structure), run the **architect** skill's Phase B sketch comparison first so the alternatives surface before one is picked. A delegate, when delegation is allowed (see the [runtime contract](../references/runtime.md#authority-and-proportional-work)), gets the same scope and uses the configured feature model (default `inherit-parent`). Comments per **Comments**. Surgical edits, re-ground against the source for upstream-derived files. Port shared-primitive improvements to all consumers and verify each. Commit liberally.
 5. Verify on the matching surface. "Inconclusive" or wrong-surface is not a pass. Flag it.
 6. Rebase into small, ordered commits. Stack follow-ups.
    Use the [sequence-verifiable-units](../references/principles/sequence-verifiable-units.md) principle, building, verifying, and committing each small unit before the next.
