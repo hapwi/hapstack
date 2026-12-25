@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.12.0 - 2026-12-24
+
 ### Improved
 
 - Skills and playbooks use subagents only when you ask or your configuration allows it, and do the work directly otherwise.
