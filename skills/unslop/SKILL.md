@@ -4,11 +4,6 @@ description: Cut AI tells from any writing.
 license: MIT
 ---
 
-## Host integration
-
-Read [the Hapstack runtime contract](../hap-mode/references/runtime.md) once per task before model selection, delegation, external actions, or scheduling. Its host mappings and authorization rules govern the host-specific steps below.
-
-
 # Unslop
 
 Edit text to remove AI patterns. Scan for the patterns below, then rewrite. Preserve meaning and match the intended tone.

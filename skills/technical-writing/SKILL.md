@@ -6,11 +6,6 @@ description: 'Layered technical-writing standard: Diátaxis structure, Google de
 license: MIT
 ---
 
-## Host integration
-
-Read [the Hapstack runtime contract](../hap-mode/references/runtime.md) once per task before model selection, delegation, external actions, or scheduling. Its host mappings and authorization rules govern the host-specific steps below.
-
-
 # Technical writing
 
 Write so a tired engineer understands on the first read. Apply all four layers.

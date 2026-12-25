@@ -7,11 +7,6 @@ metadata:
   file_patterns: '**/*.ts, **/*.tsx'
 ---
 
-## Host integration
-
-Read [the Hapstack runtime contract](../hap-mode/references/runtime.md) once per task before model selection, delegation, external actions, or scheduling. Its host mappings and authorization rules govern the host-specific steps below.
-
-
 # TypeScript best practices
 
 Apply the [type-system-discipline](../hap-mode/references/principles/type-system-discipline.md) principle first.
